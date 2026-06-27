@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Recruiter Assistant — ATS Scoring in Gmail</title>
+  <meta name="description" content="AI-powered ATS scoring directly inside Gmail. Analyze job applications, extract candidate links, track candidates in Google Sheets." />
+  <!-- Paddle.js for checkout -->
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --success: #34a853;
+      --warn: #fbbc04;
+      --danger: #ea4335;
+      --bg: #f8f9fa;
+      --text: #202124;
+      --muted: #5f6368;
+      --card-bg: #ffffff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Google Sans', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* ── Nav ── */
+    nav { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 20px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .logo span { font-size: 28px; }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--primary); }
+    .btn { display: inline-block; padding: 10px 24px; border-radius: 24px; font-weight: 600; text-decoration: none; transition: all .2s; cursor: pointer; border: none; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 2px 8px rgba(26,115,232,.4); }
+    .btn-outline { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; padding: 100px 40px 80px; background: linear-gradient(135deg, #e8f0fe 0%, #f8f9fa 100%); }
+    .hero h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; color: var(--text); margin-bottom: 20px; line-height: 1.2; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 auto 40px; }
+    .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; background: #e8f5e9; color: #2e7d32; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 20px; margin-bottom: 24px; }
+
+    /* ── Features ── */
+    section { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+    .section-title { text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 56px; font-size: 17px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .feature-card { background: var(--card-bg); border-radius: var(--radius); padding: 32px; box-shadow: 0 1px 4px rgba(0,0,0,.08); border: 1px solid #e0e0e0; transition: box-shadow .2s; }
+    .feature-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+    .feature-icon { font-size: 40px; margin-bottom: 16px; }
+    .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { color: var(--muted); font-size: 15px; }
+
+    /* ── How it works ── */
+    .steps { display: flex; flex-direction: column; gap: 32px; max-width: 720px; margin: 0 auto; }
+    .step { display: flex; gap: 24px; align-items: flex-start; }
+    .step-num { background: var(--primary); color: #fff; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .step-content h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .step-content p { color: var(--muted); }
+
+    /* ── Pricing ── */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .pricing-card { background: var(--card-bg); border-radius: var(--radius); padding: 32px 24px; border: 2px solid #e0e0e0; text-align: center; transition: all .2s; position: relative; }
+    .pricing-card.popular { border-color: var(--primary); }
+    .popular-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pricing-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .price { font-size: 40px; font-weight: 800; color: var(--primary); margin: 16px 0 4px; }
+    .price sup { font-size: 20px; vertical-align: super; }
+    .price-period { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .pricing-features { list-style: none; text-align: left; margin-bottom: 28px; }
+    .pricing-features li { padding: 6px 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .pricing-features li::before { content: '✓'; color: var(--success); font-weight: 700; }
+
+    /* ── Privacy note ── */
+    .privacy-note { background: #e8f5e9; border-radius: var(--radius); padding: 32px; display: flex; gap: 20px; align-items: flex-start; max-width: 800px; margin: 0 auto; }
+    .privacy-note .icon { font-size: 40px; flex-shrink: 0; }
+    .privacy-note h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .privacy-note p { color: var(--muted); font-size: 15px; }
+
+    /* ── CTA Banner ── */
+    .cta-banner { background: var(--primary); color: #fff; text-align: center; padding: 80px 40px; }
+    .cta-banner h2 { font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+    .cta-banner p { font-size: 18px; opacity: .9; margin-bottom: 36px; }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-white:hover { background: #f0f0f0; }
+
+    /* ── Footer ── */
+    footer { background: #202124; color: #9aa0a6; padding: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    footer a { color: #9aa0a6; text-decoration: none; }
+    footer a:hover { color: #fff; }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 20px; }
+      section { padding: 60px 20px; }
+      .hero { padding: 60px 20px 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="logo"><span>🤖</span> AI Recruiter</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="#pricing" class="btn btn-primary">Get Started Free</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="badge">✨ Powered by Gemini AI · Lives in your Gmail</div>
+  <h1>Smart ATS Scoring<br /><span>Right Inside Gmail</span></h1>
+  <p>Analyze job applications in seconds. Get AI-powered ATS scores, extract candidate profiles, and track everything in Google Sheets — without leaving your inbox.</p>
+  <div class="hero-cta">
+    <a href="#pricing" class="btn btn-primary" style="font-size:16px;padding:14px 32px;">🚀 Start Free (5 analyses/month)</a>
+    <a href="#how-it-works" class="btn btn-outline" style="font-size:16px;padding:14px 32px;">See How it Works</a>
+  </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-title">Everything a Recruiter Needs</div>
+  <div class="section-sub">One click. Full candidate intelligence.</div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>ATS Score + Reasoning</h3>
+      <p>Gemini reads the cover letter and CV (PDF or Word) together, then gives a 0–100 score with detailed reasoning, strengths, and skill gaps.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h3>Quick-Action Links</h3>
+      <p>Automatically extracts and surfaces GitHub, LinkedIn, and portfolio links — plus phone number — as one-click buttons on the result card.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Auto-Tracking Sheet</h3>
+      <p>Each analysis auto-saves the candidate to a job-specific Google Sheet in your own Drive. No manual data entry ever.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚫</div>
+      <h3>Rejection Memory</h3>
+      <p>Previously rejected candidates are flagged the moment their email arrives — with their original score and rejection reason.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Bulk Export</h3>
+      <p>Export all candidates for a job as a ZIP — includes a CSV with all data plus systematically renamed CV files ready for sharing.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Your Data, Your Drive</h3>
+      <p>Candidate data is stored in your own Google Drive. We never see your candidates' information. Full GDPR compliance by design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how-it-works" style="background: #f8f9fa; max-width: 100%; padding: 80px 40px;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-title">How it Works</div>
+    <div class="section-sub">Three steps from email to tracked candidate</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Add your Job Descriptions</h3>
+          <p>Paste any job description into the add-on sidebar. Save as many roles as you're hiring for.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Open an application email and click Analyze</h3>
+          <p>The add-on reads the email body, cover letter, and attached CV (PDF or Word). Select which job to match against and hit Analyze.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Get the ATS score + take action</h3>
+          <p>See the score, reasoning, strengths, gaps, and quick-action links. The candidate is automatically saved to your tracking sheet.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Export when you're ready</h3>
+          <p>Download a ZIP with all candidate data and renamed CVs for any job — perfect for sharing with hiring managers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Privacy -->
+<section>
+  <div class="privacy-note">
+    <div class="icon">🛡️</div>
+    <div>
+      <h3>Your candidates' data never leaves your Google Drive</h3>
+      <p>We use the minimum Gmail permissions — the add-on can only read an email <em>when you click Analyze</em>. It cannot read your inbox passively. Candidate tracking sheets and CVs are saved directly to <em>your</em> Google Drive, not our servers. We only store your account email and credit balance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" style="background: #f8f9fa; max-width: 100%; padding: 80px 40px;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-title">Simple, Transparent Pricing</div>
+    <div class="section-sub">Credits reset monthly. No hidden fees.</div>
+    <div class="pricing-grid">
+
+      <div class="pricing-card">
+        <h3>Free</h3>
+        <div class="price"><sup>$</sup>0</div>
+        <div class="price-period">forever</div>
+        <ul class="pricing-features">
+          <li>5 analyses / month</li>
+          <li>ATS score + reasoning</li>
+          <li>Quick-action links</li>
+          <li>Candidate tracking sheet</li>
+          <li>Rejection memory</li>
+        </ul>
+        <a href="#" onclick="openCheckout('free'); return false;" class="btn btn-outline" style="width:100%;text-align:center;">Get Started</a>
+      </div>
+
+      <div class="pricing-card popular">
+        <div class="popular-badge">Most Popular</div>
+        <h3>Starter</h3>
+        <div class="price"><sup>$</sup>9<span style="font-size:24px">.99</span></div>
+        <div class="price-period">per month</div>
+        <ul class="pricing-features">
+          <li>50 analyses / month</li>
+          <li>Everything in Free</li>
+          <li>Bulk CSV + ZIP export</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" onclick="openCheckout('starter'); return false;" class="btn btn-primary" style="width:100%;text-align:center;">Start Starter</a>
+      </div>
+
+      <div class="pricing-card">
+        <h3>Pro</h3>
+        <div class="price"><sup>$</sup>24<span style="font-size:24px">.99</span></div>
+        <div class="price-period">per month</div>
+        <ul class="pricing-features">
+          <li>150 analyses / month</li>
+          <li>Everything in Starter</li>
+          <li>Multi-job dashboard</li>
+        </ul>
+        <a href="#" onclick="openCheckout('pro'); return false;" class="btn btn-outline" style="width:100%;text-align:center;">Go Pro</a>
+      </div>
+
+      <div class="pricing-card">
+        <h3>Enterprise</h3>
+        <div class="price"><sup>$</sup>49<span style="font-size:24px">.99</span></div>
+        <div class="price-period">per month</div>
+        <ul class="pricing-features">
+          <li>500 analyses / month</li>
+          <li>Everything in Pro</li>
+          <li>Volume discounts</li>
+        </ul>
+        <a href="#" onclick="openCheckout('enterprise'); return false;" class="btn btn-outline" style="width:100%;text-align:center;">Go Enterprise</a>
+      </div>
+
+    </div>
+    <p style="text-align:center;color:var(--muted);margin-top:24px;font-size:14px;">
+      Need more? Buy extra analyses at <strong>$0.29 each</strong>. Credits never expire.
+    </p>
+  </div>
+</section>
+
+<!-- CTA Banner -->
+<div class="cta-banner">
+  <h2>Start analyzing smarter today</h2>
+  <p>5 free analyses every month. No credit card required.</p>
+  <a href="#pricing" onclick="openCheckout('starter'); return false;" class="btn btn-white" style="font-size:16px;padding:14px 32px;">Install the Gmail Add-on Free</a>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div>© 2024 AI Recruiter Assistant. All rights reserved.</div>
+  <div style="display:flex;gap:24px;">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="mailto:support@your-domain.com">Support</a>
+    <a href="#">Terms of Service</a>
+  </div>
+</footer>
+
+
+<script>
+  // ── Paddle Billing v2 initialization ──────────────────────────────────────
+  // Replace these with your actual Paddle IDs from Dashboard → Catalog → Prices
+  var PADDLE_CLIENT_TOKEN = 'live_REPLACE_WITH_YOUR_CLIENT_TOKEN';
+  var PADDLE_PRICES = {
+    starter:    'pri_REPLACE_STARTER_PRICE_ID',
+    pro:        'pri_REPLACE_PRO_PRICE_ID',
+    enterprise: 'pri_REPLACE_ENTERPRISE_PRICE_ID'
+  };
+
+  Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+
+  // Read user email from URL query param (set by add-on when opening payment page)
+  function getEmailFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    return params.get('email') || '';
+  }
+
+  function openCheckout(plan) {
+    if (plan === 'free') {
+      // Free plan — just scroll to install instructions
+      document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    var priceId = PADDLE_PRICES[plan];
+    if (!priceId || priceId.indexOf('REPLACE') !== -1) {
+      alert('Payment is not configured yet. Please contact support.');
+      return;
+    }
+
+    var email = getEmailFromUrl();
+    var checkoutOptions = {
+      items: [{ priceId: priceId, quantity: 1 }],
+      customData: { user_email: email }
+    };
+
+    // Pre-fill email if available (e.g., when opened from the Gmail add-on)
+    if (email) {
+      checkoutOptions.customer = { email: email };
+    }
+
+    Paddle.Checkout.open(checkoutOptions);
+  }
+</script>
+</body>
+</html>

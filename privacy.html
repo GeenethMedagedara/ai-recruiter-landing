@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — AI Recruiter Assistant</title>
+  <style>
+    :root { --primary: #1a73e8; --text: #202124; --muted: #5f6368; --bg: #f8f9fa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Google Sans', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    nav { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 0 40px; display: flex; align-items: center; height: 64px; }
+    .logo { font-size: 20px; font-weight: 700; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .content { max-width: 820px; margin: 60px auto; background: #fff; border-radius: 12px; padding: 60px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+    .last-updated { color: var(--muted); margin-bottom: 40px; font-size: 14px; }
+    h2 { font-size: 22px; font-weight: 700; margin: 36px 0 12px; color: var(--primary); }
+    p { color: #3c4043; margin-bottom: 16px; }
+    ul { margin: 12px 0 16px 24px; }
+    li { margin-bottom: 8px; color: #3c4043; }
+    .highlight { background: #e8f5e9; border-left: 4px solid #34a853; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 24px 0; }
+    footer { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 600px) { .content { margin: 20px; padding: 32px 24px; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">🤖 AI Recruiter Assistant</a>
+</nav>
+
+<div class="content">
+  <h1>Privacy Policy</h1>
+  <div class="last-updated">Last updated: January 2024</div>
+
+  <div class="highlight">
+    <strong>Short version:</strong> Your candidates' data is stored in <em>your own Google Drive</em>.
+    We never access, store, or process candidate information on our servers. We only store your
+    account email address and credit balance.
+  </div>
+
+  <h2>1. Who We Are</h2>
+  <p>
+    AI Recruiter Assistant ("we", "our", "the add-on") is a Google Workspace Add-on that helps
+    recruiters analyze job applications using AI. The add-on is operated as a software-as-a-service.
+  </p>
+
+  <h2>2. What Data We Collect</h2>
+  <p>We collect and store the following minimal data on our servers:</p>
+  <ul>
+    <li><strong>Account email address</strong> — to identify your account and manage your credit balance</li>
+    <li><strong>Credit balance and plan</strong> — to enforce usage limits based on your subscription</li>
+    <li><strong>Usage count</strong> — aggregate number of analyses performed (no candidate data)</li>
+    <li><strong>Payment information</strong> — handled entirely by Paddle; we receive only your email address and purchase event notifications</li>
+  </ul>
+
+  <h2>3. What Data We Do NOT Collect</h2>
+  <ul>
+    <li>We do <strong>not</strong> store candidate names, emails, CVs, or any content from job applications</li>
+    <li>We do <strong>not</strong> read your Gmail inbox passively or access emails you have not explicitly chosen to analyze</li>
+    <li>We do <strong>not</strong> store job descriptions you create (stored locally in your browser/Google account settings)</li>
+    <li>We do <strong>not</strong> share your data with any third parties except as described below</li>
+  </ul>
+
+  <h2>4. Gmail Permissions</h2>
+  <p>
+    The add-on requests the following Gmail permission:
+    <code>gmail.addons.current.message.action</code>.
+  </p>
+  <p>
+    This permission allows the add-on to read the content of an email <strong>only when you actively
+    click the Analyze button</strong> while viewing that specific email. It does not grant access to
+    read your inbox, search emails, or access any other messages. This is the most restrictive Gmail
+    scope available and is specifically designed for interactive add-on use.
+  </p>
+
+  <h2>5. Google Drive Permissions</h2>
+  <p>
+    The add-on requests the <code>drive.file</code> permission, which allows it to create and manage
+    only the files and folders it creates itself. It cannot access any other files in your Drive.
+    All candidate tracking sheets and CV files are stored in your own Drive under a folder named
+    "AI Recruiter Tool".
+  </p>
+
+  <h2>6. How Candidate Data is Processed</h2>
+  <p>
+    When you click Analyze, the email body and attached CV (PDF or Word document) are sent
+    to Google's Gemini API for AI analysis. This is a standard API call subject to
+    <a href="https://ai.google.dev/terms" target="_blank" rel="noopener">Google's Generative AI terms</a>.
+    The AI response is returned to the add-on and displayed to you. The candidate information
+    extracted from this response is saved directly to your Google Drive — it does not pass through
+    or remain on our servers.
+  </p>
+
+  <h2>7. Third-Party Services</h2>
+  <ul>
+    <li><strong>Google Gemini API</strong> — used for AI analysis. Subject to Google's privacy policy and AI terms.</li>
+    <li><strong>Paddle</strong> — used for payment processing. Subject to <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">Paddle's privacy policy</a>. We receive only your email and purchase confirmation.</li>
+  </ul>
+
+  <h2>8. Data Retention</h2>
+  <p>
+    We retain your account email and credit balance for as long as your account is active.
+    You may request deletion of your account data at any time by emailing us. Candidate data
+    stored in your Google Drive is entirely under your control — delete the "AI Recruiter Tool"
+    folder at any time to remove all stored candidate information.
+  </p>
+
+  <h2>9. Security</h2>
+  <p>
+    All communication between the add-on and our backend uses HTTPS. Requests are authenticated
+    with HMAC-SHA256 signatures to prevent unauthorized access. We do not store API keys or
+    credentials in client-side code.
+  </p>
+
+  <h2>10. Your Rights (GDPR / CCPA)</h2>
+  <p>You have the right to:</p>
+  <ul>
+    <li>Access the personal data we hold about you (your email and credit balance)</li>
+    <li>Request correction or deletion of your account data</li>
+    <li>Data portability — export your account information</li>
+    <li>Object to or restrict processing</li>
+  </ul>
+  <p>To exercise these rights, contact us at: <a href="mailto:privacy@your-domain.com">privacy@your-domain.com</a></p>
+
+  <h2>11. Children's Privacy</h2>
+  <p>
+    This service is intended for professional use by recruiters and HR professionals. We do not
+    knowingly collect information from anyone under 18 years of age.
+  </p>
+
+  <h2>12. Changes to This Policy</h2>
+  <p>
+    We may update this Privacy Policy from time to time. We will notify users of material changes
+    by updating the "Last updated" date at the top of this page. Continued use of the add-on
+    after changes constitutes acceptance of the updated policy.
+  </p>
+
+  <h2>13. Contact Us</h2>
+  <p>
+    If you have questions about this Privacy Policy or our data practices, please contact us at:
+    <a href="mailto:privacy@your-domain.com">privacy@your-domain.com</a>
+  </p>
+</div>
+
+<footer>
+  <p>© 2024 AI Recruiter Assistant · <a href="index.html">Home</a> · <a href="mailto:privacy@your-domain.com">Contact</a></p>
+</footer>
+
+</body>
+</html>
